@@ -30,4 +30,12 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { projects, posts };
+/** Home (tagline + intro) and About: the prose around the generated parts of those pages. */
+const pages = defineCollection({
+  loader: glob({ pattern: '{home,about}.md', base: './src/content/pages' }),
+  schema: z.object({
+    tagline: z.string().optional(),
+  }),
+});
+
+export const collections = { projects, posts, pages };

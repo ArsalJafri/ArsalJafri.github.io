@@ -3,6 +3,7 @@
  *
  *   Portfolio/Projects/*.md  -> src/content/projects/<slug>.md
  *   Portfolio/Writing/*.md   -> src/content/posts/<slug>.md
+ *   Portfolio/Pages/{Home,About}.md -> src/content/pages/
  *   images embedded in them  -> public/images/<slug>/
  *
  * The vault is the source of truth: those three destinations are rewritten on every run.
@@ -11,6 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+const PAGE_ROUTES = { home: '/', about: '/about' };
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg|avif)$/i;
 
 export const slugify = (name) =>
@@ -89,6 +91,7 @@ export function sync({ vault, root, log = console.log }) {
   const sources = [
     { dir: path.join(vault, 'Projects'), dest: path.join(root, 'src/content/projects'), base: '/projects' },
     { dir: path.join(vault, 'Writing'), dest: path.join(root, 'src/content/posts'), base: '/writing' },
+    { dir: path.join(vault, 'Pages'), dest: path.join(root, 'src/content/pages'), base: '' },
   ];
   const imagesDir = path.join(root, 'public/images');
   const files = indexFiles(vault);
@@ -100,6 +103,12 @@ export function sync({ vault, root, log = console.log }) {
     }),
   );
 
+  for (const note of notes) {
+    if (note.base === '' && !(note.slug in PAGE_ROUTES)) {
+      throw new Error(`Pages/ only holds Home and About; move "${note.name}" to Writing/ or Projects/.`);
+    }
+  }
+
   const seen = new Map();
   for (const note of notes) {
     const key = `${note.dest}/${note.slug}`;
@@ -107,7 +116,8 @@ export function sync({ vault, root, log = console.log }) {
     seen.set(key, note.file);
   }
 
-  const links = new Map(notes.map((n) => [n.name.toLowerCase(), `${n.base}/${n.slug}`]));
+  const url = (n) => (n.base === '' ? PAGE_ROUTES[n.slug] : `${n.base}/${n.slug}`);
+  const links = new Map(notes.map((n) => [n.name.toLowerCase(), url(n)]));
 
   for (const { dest } of sources) {
     fs.rmSync(dest, { recursive: true, force: true });

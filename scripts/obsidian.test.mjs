@@ -81,3 +81,20 @@ test('sync refuses a missing embedded image', () => {
   fs.writeFileSync(path.join(vault, 'Writing/A.md'), '![[nope.png]]');
   assert.throws(() => sync({ vault, root: path.join(tmp, 'site'), log: () => {} }), /nope\.png/);
 });
+
+test('Pages holds only Home and About, which link to / and /about', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-'));
+  const vault = path.join(tmp, 'vault');
+  const root = path.join(tmp, 'site');
+  fs.mkdirSync(path.join(vault, 'Pages'), { recursive: true });
+  fs.mkdirSync(path.join(vault, 'Writing'), { recursive: true });
+  fs.writeFileSync(path.join(vault, 'Pages/Home.md'), 'home');
+  fs.writeFileSync(path.join(vault, 'Pages/About.md'), 'about');
+  fs.writeFileSync(path.join(vault, 'Writing/Post.md'), '[[About|about me]]');
+  sync({ vault, root, log: () => {} });
+  assert.deepEqual(fs.readdirSync(path.join(root, 'src/content/pages')).sort(), ['about.md', 'home.md']);
+  assert.equal(fs.readFileSync(path.join(root, 'src/content/posts/post.md'), 'utf8'), '[about me](/about)');
+
+  fs.writeFileSync(path.join(vault, 'Pages/Contact.md'), 'x');
+  assert.throws(() => sync({ vault, root, log: () => {} }), /only holds Home and About/);
+});
