@@ -11,41 +11,32 @@ npm run build    # production build into dist/ (drafts excluded)
 npm run preview  # serve the production build
 ```
 
-## Add a post
+## Write and publish
 
-Create `src/content/posts/<slug>.md` (or `.mdx` to use components like `<Figure>`):
+Content is written in Obsidian, in `~/Documents/Obsidian/Portfolio/` (override with `PORTFOLIO_VAULT`):
 
-```md
----
-title: Three ways to serve 1,000 connections
-description: One or two sentences for cards, RSS, and link previews.
-date: 2026-12-01
-kind: write-up        # or: note
-tags: [systems]
-project: unix-shell   # optional: id of a file in src/content/projects
-draft: true           # remove (or set false) to publish
----
+- `Projects/*.md` → `/projects/<slug>`
+- `Writing/*.md` → `/writing/<slug>`
+- `Templates/` holds the frontmatter for each; it is never published.
+
+The slug is the note's file name in kebab-case. `![[image.png]]` embeds and `[[Note]]` links are
+converted. Blank frontmatter fields are dropped. `draft: true` hides a post in production.
+
+```bash
+npm run sync      # copy the vault into src/content and public/images, then `npm run dev` to preview
+npm run publish   # sync, build to validate, commit those paths, push (deploys)
+npm test          # tests for the sync script
 ```
 
-The URL is `/writing/<slug>`. Images go in `public/images/<slug>/`. For a caption, put an italic line right under a Markdown image.
+`src/content/` and `public/images/` are generated from the vault: edit the notes, not these files.
 
-## Add a project
+### Frontmatter
 
-Create `src/content/projects/<slug>.md`:
+Post: `title`, `description`, `date`, `kind` (`write-up` | `note`), `tags`, `project` (a project's
+slug or `"[[Project Note]]"`), `draft`.
 
-```md
----
-title: Unix shell
-summary: One line.
-status: in-progress   # or: shipped
-repo: https://github.com/ArsalJafri/...
-tags: [systems, c]
-featured: true        # show on the home page
-order: 1              # manual sort within status
----
-
-Optional longer description.
-```
+Project: `title`, `summary`, `status` (`in-progress` | `shipped`), `repo`, `demo`, `tags`,
+`featured` (show on the home page), `order` (sort within status).
 
 ## Deploy
 
