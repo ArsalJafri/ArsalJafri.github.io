@@ -17,6 +17,7 @@ Content is written in Obsidian, in `~/Documents/Obsidian/Portfolio/` (override w
 
 - `Projects/*.md` → `/projects/<slug>`
 - `Writing/*.md` → `/writing/<slug>`
+- `Pages/Home.md` → the home page's tagline (frontmatter) and intro (body); `Pages/About.md` → the About page text above Contact
 - `Templates/` holds the frontmatter for each; it is never published.
 
 The slug is the note's file name in kebab-case. `![[image.png]]` embeds and `[[Note]]` links are
@@ -45,7 +46,7 @@ One-time setup: **Settings → Pages → Source: GitHub Actions**.
 
 ## Customize
 
-- Name, tagline, and links: `src/site.config.ts`
+- Name, links, and the site description used in link previews: `src/site.config.ts`
 - Colors, type scale, spacing: `src/styles/global.css`
 - Social preview image: edit `design/og-default.svg`, then
   `rsvg-convert -w 1200 -h 630 design/og-default.svg -o public/og-default.png`
