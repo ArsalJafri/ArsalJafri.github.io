@@ -38,14 +38,19 @@ try {
   process.exit(1);
 }
 
-git('add', '--all', '--', ...CONTENT);
-if (!git('diff', '--cached', '--name-only', '--', ...CONTENT)) {
+// A folder may not exist (no images yet) or may have just been emptied: pass git only the
+// paths it can match, on disk or already tracked, or it rejects the whole command.
+const paths = CONTENT.filter(
+  (p) => fs.existsSync(path.join(root, p)) || git('ls-files', '--', p) !== '',
+);
+git('add', '--all', '--', ...paths);
+if (!git('diff', '--cached', '--name-only', '--', ...paths)) {
   console.log('Nothing changed since the last publish.');
   process.exit(0);
 }
 
-const changed = git('diff', '--cached', '--name-status', '--', ...CONTENT);
+const changed = git('diff', '--cached', '--name-status', '--', ...paths);
 console.log(`\n${changed}\n`);
-run('git', ['commit', '--quiet', '-m', 'Publish from Obsidian', '--', ...CONTENT]);
+run('git', ['commit', '--quiet', '-m', 'Publish from Obsidian', '--', ...paths]);
 run('git', ['push', '--quiet']);
 console.log('Pushed. The site updates in a minute or two: https://arsaljafri.github.io');
