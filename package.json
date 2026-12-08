@@ -5,7 +5,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "sync": "node scripts/publish.mjs",
+    "publish": "node scripts/publish.mjs --publish",
+    "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",

@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { convertNote, slugify, sync } from './obsidian.mjs';
+
+const links = new Map([
+  ['spatial shopping assistant', '/projects/spatial-shopping-assistant'],
+  ['first post', '/writing/first-post'],
+]);
+
+test('slugify turns note names into URL slugs', () => {
+  assert.equal(slugify('Spatial Shopping Assistant'), 'spatial-shopping-assistant');
+  assert.equal(slugify("What I learned: D1 & Workers!"), 'what-i-learned-d1-workers');
+  assert.equal(slugify('Café notes'), 'cafe-notes');
+});
+
+test('image embeds point at public/images/<slug>', () => {
+  const { text, images } = convertNote('![[room scan.png]]\n![[diagram.svg|The flow]]\n![[photo.jpg|300]]', {
+    slug: 'post',
+    links,
+  });
+  assert.equal(
+    text,
+    '![](/images/post/room%20scan.png)\n![The flow](/images/post/diagram.svg)\n![](/images/post/photo.jpg)',
+  );
+  assert.deepEqual(images, ['room scan.png', 'diagram.svg', 'photo.jpg']);
+});
+
+test('wikilinks become links to published notes, plain text otherwise', () => {
+  const { text } = convertNote('See [[Spatial Shopping Assistant]], [[First Post|my first post]] and [[Private idea]].', {
+    slug: 'x',
+    links,
+  });
+  assert.equal(
+    text,
+    'See [Spatial Shopping Assistant](/projects/spatial-shopping-assistant), [my first post](/writing/first-post) and Private idea.',
+  );
+});
+
+test('project wikilink in frontmatter becomes the project id', () => {
+  const { text } = convertNote('---\ntitle: A\nproject: "[[Spatial Shopping Assistant]]"\n---\nBody', { slug: 'a', links });
+  assert.match(text, /^project: spatial-shopping-assistant$/m);
+});
+
+test('blank frontmatter fields are dropped, block lists kept', () => {
+  const { text } = convertNote('---\ntitle: A\nrepo: \ntags:\n  - web\ndemo:\n---\nkey:\n', { slug: 'a', links });
+  assert.equal(text, '---\ntitle: A\ntags:\n  - web\n---\nkey:\n');
+});
+
+test('sync mirrors the vault and skips templates', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-'));
+  const vault = path.join(tmp, 'vault');
+  const root = path.join(tmp, 'site');
+  fs.mkdirSync(path.join(vault, 'Projects'), { recursive: true });
+  fs.mkdirSync(path.join(vault, 'Writing'), { recursive: true });
+  fs.mkdirSync(path.join(vault, 'Templates'), { recursive: true });
+  fs.mkdirSync(path.join(vault, 'Attachments'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'src/content/projects'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'src/content/projects/old.md'), 'stale');
+  fs.writeFileSync(path.join(vault, 'Projects/My Project.md'), 'project');
+  fs.writeFileSync(path.join(vault, 'Writing/Hello World.md'), '![[pic.png]] [[My Project]]');
+  fs.writeFileSync(path.join(vault, 'Templates/Post.md'), 'template');
+  fs.writeFileSync(path.join(vault, 'Attachments/pic.png'), 'png');
+
+  sync({ vault, root, log: () => {} });
+
+  assert.deepEqual(fs.readdirSync(path.join(root, 'src/content/projects')), ['my-project.md']);
+  assert.equal(
+    fs.readFileSync(path.join(root, 'src/content/posts/hello-world.md'), 'utf8'),
+    '![](/images/hello-world/pic.png) [My Project](/projects/my-project)',
+  );
+  assert.ok(fs.existsSync(path.join(root, 'public/images/hello-world/pic.png')));
+});
+
+test('sync refuses a missing embedded image', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-'));
+  const vault = path.join(tmp, 'vault');
+  fs.mkdirSync(path.join(vault, 'Writing'), { recursive: true });
+  fs.writeFileSync(path.join(vault, 'Writing/A.md'), '![[nope.png]]');
+  assert.throws(() => sync({ vault, root: path.join(tmp, 'site'), log: () => {} }), /nope\.png/);
+});

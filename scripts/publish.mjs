@@ -1,0 +1,51 @@
+/**
+ * npm run sync     copy the Obsidian folder into the site (preview with `npm run dev`)
+ * npm run publish  copy, build to validate, commit the content, push (the site deploys)
+ */
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defaultVault, sync } from './obsidian.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CONTENT = ['src/content', 'public/images'];
+const run = (cmd, args, opts = {}) =>
+  execFileSync(cmd, args, { cwd: root, stdio: 'inherit', ...opts });
+const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+
+try {
+  sync({ vault: defaultVault(), root });
+} catch (error) {
+  console.error(`\n${error.message}`);
+  process.exit(1);
+}
+
+if (process.argv[2] !== '--publish') process.exit(0);
+
+if (git('branch', '--show-current') !== 'main') {
+  console.error('Not on main; switch branches before publishing.');
+  process.exit(1);
+}
+
+if (!fs.existsSync(path.join(root, 'node_modules'))) run('npm', ['ci', '--silent']);
+
+console.log('\nBuilding to check every note…');
+try {
+  run('npx', ['astro', 'build'], { stdio: ['ignore', 'ignore', 'inherit'] });
+} catch {
+  console.error('\nBuild failed: fix the note named above in Obsidian, then publish again. Nothing was pushed.');
+  process.exit(1);
+}
+
+git('add', '--all', '--', ...CONTENT);
+if (!git('diff', '--cached', '--name-only', '--', ...CONTENT)) {
+  console.log('Nothing changed since the last publish.');
+  process.exit(0);
+}
+
+const changed = git('diff', '--cached', '--name-status', '--', ...CONTENT);
+console.log(`\n${changed}\n`);
+run('git', ['commit', '--quiet', '-m', 'Publish from Obsidian', '--', ...CONTENT]);
+run('git', ['push', '--quiet']);
+console.log('Pushed. The site updates in a minute or two: https://arsaljafri.github.io');
