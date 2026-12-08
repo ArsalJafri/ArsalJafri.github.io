@@ -11,6 +11,8 @@ You capture the space with a LiDAR scan or a photo, confirm where the desk, bed,
 
 Meant for people who are moving in to new apartments (soon to be me) and houses, trying to find the right item for the right place. 
 
+Build goal date is June. 
+
 - **iOS:** SwiftUI with RoomPlan for LiDAR capture.
 - **Back end:** a FastAPI modular monolith on PostgreSQL, with migrations, health checks and CI.
 - **Compatibility engine:** checks footprint and clearance, backed by documented synthetic geometry fixtures.
