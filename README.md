@@ -17,6 +17,7 @@ Content is written in Obsidian, in `~/Documents/Obsidian/Portfolio/` (override w
 
 - `Projects/*.md` → `/projects/<slug>`
 - `Writing/*.md` → `/writing/<slug>`
+- `Site.md` → the header: `name` and the menu labels `projects`, `writing`, `about` (also used as those pages' headings; URLs don't change)
 - `Pages/Home.md` → the home page's tagline (frontmatter) and intro (body); `Pages/About.md` → the About page text above Contact
 - `Templates/` holds the frontmatter for each; it is never published.
 
@@ -28,6 +29,8 @@ npm run sync      # copy the vault into src/content and public/images, then `npm
 npm run publish   # sync, build to validate, commit those paths, push (deploys)
 npm test          # tests for the sync script
 ```
+
+Blank `Site.md` fields fall back to `src/site.config.ts`.
 
 `src/content/` and `public/images/` are generated from the vault: edit the notes, not these files.
 
