@@ -1,5 +1,5 @@
 ---
-name: Home
+name: Arsal Jafri
 projects: Projects
 writing: Writing
 about: About
