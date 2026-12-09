@@ -1,5 +1,7 @@
 ---
-import { NAV, SITE } from '../site.config';
+import { getSite } from '../lib/site';
+
+const site = await getSite();
 
 const path = Astro.url.pathname;
 const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
@@ -7,11 +9,11 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 
 <header class="header">
   <div class="container container--wide header__inner">
-    <a href="/" class="wordmark">{SITE.name}</a>
+    <a href="/" class="wordmark">{site.name}</a>
     <nav aria-label="Main">
       <ul class="nav">
         {
-          NAV.map((item) => (
+          site.nav.map((item) => (
             <li>
               <a
                 href={item.href}

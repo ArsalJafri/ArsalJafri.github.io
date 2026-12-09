@@ -2,13 +2,15 @@
 import ProjectGrid from '../../components/ProjectGrid.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getProjectsSorted } from '../../lib/projects';
+import { getSite } from '../../lib/site';
 
 const projects = await getProjectsSorted();
+const heading = (await getSite()).label('projects');
 ---
 
-<BaseLayout title="Projects" description="Things I've built and am building, each with a write-up." wide>
+<BaseLayout title={heading} description="Things I've built and am building, each with a write-up." wide>
   <header class="page-header">
-    <h1>Projects</h1>
+    <h1>{heading}</h1>
     <p>What I'm building and what I've shipped. Each one links to its code and write-up.</p>
   </header>
   <ProjectGrid projects={projects} />

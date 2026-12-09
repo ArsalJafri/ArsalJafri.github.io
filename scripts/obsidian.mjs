@@ -4,6 +4,7 @@
  *   Portfolio/Projects/*.md  -> src/content/projects/<slug>.md
  *   Portfolio/Writing/*.md   -> src/content/posts/<slug>.md
  *   Portfolio/Pages/{Home,About}.md -> src/content/pages/
+ *   Portfolio/Site.md        -> src/content/site/site.md
  *   images embedded in them  -> public/images/<slug>/
  *
  * The vault is the source of truth: those three destinations are rewritten on every run.
@@ -124,6 +125,14 @@ export function sync({ vault, root, log = console.log }) {
     fs.mkdirSync(dest, { recursive: true });
   }
   fs.rmSync(imagesDir, { recursive: true, force: true });
+
+  const siteDir = path.join(root, 'src/content/site');
+  fs.rmSync(siteDir, { recursive: true, force: true });
+  const siteNote = path.join(vault, 'Site.md');
+  if (fs.existsSync(siteNote)) {
+    fs.mkdirSync(siteDir, { recursive: true });
+    fs.writeFileSync(path.join(siteDir, 'site.md'), convertNote(fs.readFileSync(siteNote, 'utf8'), { slug: 'site', links: new Map() }).text);
+  }
 
   const missing = [];
   for (const note of notes) {

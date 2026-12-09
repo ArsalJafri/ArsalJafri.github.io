@@ -38,4 +38,15 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { projects, posts, pages };
+/** Site.md: the name and menu labels shown in the header. Blank fields fall back to site.config.ts. */
+const site = defineCollection({
+  loader: glob({ pattern: 'site.md', base: './src/content/site' }),
+  schema: z.object({
+    name: z.string().optional(),
+    projects: z.string().optional(),
+    writing: z.string().optional(),
+    about: z.string().optional(),
+  }),
+});
+
+export const collections = { projects, posts, pages, site };

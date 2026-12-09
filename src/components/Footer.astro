@@ -1,5 +1,8 @@
 ---
+import { getSite } from '../lib/site';
 import { SITE } from '../site.config';
+
+const { name } = await getSite();
 
 const year = new Date().getFullYear();
 const links = [
@@ -12,7 +15,7 @@ const links = [
 
 <footer class="footer">
   <div class="container container--wide footer__inner">
-    <span class="meta">© {year} {SITE.name}</span>
+    <span class="meta">© {year} {name}</span>
     <ul class="footer__links">
       {
         links.map((link) => (

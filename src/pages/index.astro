@@ -4,19 +4,21 @@ import PostCard from '../components/PostCard.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getRecentPosts } from '../lib/posts';
+import { getSite } from '../lib/site';
 import { getFeaturedProjects } from '../lib/projects';
 import { SITE } from '../site.config';
 
 const home = await getEntry('pages', 'home');
 if (!home) throw new Error('Missing Portfolio/Pages/Home.md in Obsidian');
 const { Content: Intro } = await render(home);
+const site = await getSite();
 const featured = await getFeaturedProjects();
 const recent = await getRecentPosts(3);
 ---
 
 <BaseLayout wide>
   <section class="intro">
-    <h1>{SITE.name}</h1>
+    <h1>{site.name}</h1>
     <p class="intro__tagline">{home.data.tagline ?? SITE.tagline}</p>
     <div class="intro__body">
       <Intro />

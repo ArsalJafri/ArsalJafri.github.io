@@ -1,11 +1,14 @@
 ---
 import { getEntry, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSite } from '../lib/site';
 import { SITE } from '../site.config';
 
 const about = await getEntry('pages', 'about');
 if (!about) throw new Error('Missing Portfolio/Pages/About.md in Obsidian');
 const { Content } = await render(about);
+const site = await getSite();
+const heading = site.label('about');
 
 const contact = [
   { href: SITE.links.github, label: 'GitHub' },
@@ -14,8 +17,8 @@ const contact = [
 ].filter((link) => link.href);
 ---
 
-<BaseLayout title="About" description={`About ${SITE.name}.`}>
-  <h1>About</h1>
+<BaseLayout title={heading} description={`About ${site.name}.`}>
+  <h1>{heading}</h1>
 
   <Content />
 

@@ -98,3 +98,17 @@ test('Pages holds only Home and About, which link to / and /about', () => {
   fs.writeFileSync(path.join(vault, 'Pages/Contact.md'), 'x');
   assert.throws(() => sync({ vault, root, log: () => {} }), /only holds Home and About/);
 });
+
+test('Site.md is copied with blank fields dropped, and removed when deleted', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-'));
+  const vault = path.join(tmp, 'vault');
+  const root = path.join(tmp, 'site');
+  fs.mkdirSync(vault, { recursive: true });
+  fs.writeFileSync(path.join(vault, 'Site.md'), '---\nname: Me\nabout: \n---\n');
+  sync({ vault, root, log: () => {} });
+  const out = path.join(root, 'src/content/site/site.md');
+  assert.equal(fs.readFileSync(out, 'utf8'), '---\nname: Me\n---\n');
+  fs.rmSync(path.join(vault, 'Site.md'));
+  sync({ vault, root, log: () => {} });
+  assert.ok(!fs.existsSync(out));
+});

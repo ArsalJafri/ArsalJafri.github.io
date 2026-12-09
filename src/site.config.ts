@@ -1,10 +1,10 @@
 /**
- * Site-wide settings. Change your name, tagline, and links here, in one place.
+ * Site-wide settings and defaults. The name and menu labels are normally set in Obsidian
+ * (Portfolio/Site.md); the values here are used when that note leaves them blank.
  * Leave a link as an empty string to hide it everywhere.
  */
 export const SITE = {
   name: 'Arsal Jafri',
-  title: 'Arsal Jafri',
   tagline: 'I build software across systems, AI, and hardware, and write about what I learn.',
   description:
     'Projects and writing by Arsal Jafri, a Computer Science student at the University of Houston building across systems, AI, and hardware.',
@@ -16,7 +16,7 @@ export const SITE = {
 } as const;
 
 export const NAV = [
-  { href: '/projects', label: 'Projects' },
-  { href: '/writing', label: 'Writing' },
-  { href: '/about', label: 'About' },
+  { key: 'projects', href: '/projects', label: 'Projects' },
+  { key: 'writing', href: '/writing', label: 'Writing' },
+  { key: 'about', href: '/about', label: 'About' },
 ] as const;
