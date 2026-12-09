@@ -44,13 +44,17 @@ const paths = CONTENT.filter(
   (p) => fs.existsSync(path.join(root, p)) || git('ls-files', '--', p) !== '',
 );
 git('add', '--all', '--', ...paths);
-if (!git('diff', '--cached', '--name-only', '--', ...paths)) {
-  console.log('Nothing changed since the last publish.');
-  process.exit(0);
+const changed = git('diff', '--cached', '--name-status', '--', ...paths);
+if (changed) {
+  console.log(`\n${changed}\n`);
+  run('git', ['commit', '--quiet', '-m', 'Publish from Obsidian', '--', ...paths]);
 }
 
-const changed = git('diff', '--cached', '--name-status', '--', ...paths);
-console.log(`\n${changed}\n`);
-run('git', ['commit', '--quiet', '-m', 'Publish from Obsidian', '--', ...paths]);
+// Also push commits made outside Obsidian (site code changes) that are waiting to go live.
+run('git', ['fetch', '--quiet']);
+if (git('rev-list', '--count', '@{upstream}..HEAD') === '0') {
+  console.log('Nothing changed since the last publish. If the site looks old, refresh with Cmd+Shift+R.');
+  process.exit(0);
+}
 run('git', ['push', '--quiet']);
 console.log('Pushed. The site updates in a minute or two: https://arsaljafri.github.io');
