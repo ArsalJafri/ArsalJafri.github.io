@@ -1,6 +1,5 @@
-I'm Arsal Jafri, a Computer Science student at the University of Houston with minors in Mathematics and Software Design.
-
-I like understanding systems from the bottom up: what the operating system is doing, how data survives a crash, how a model actually runs, and how software moves things in the physical world. I learn by building, and I write up what I build here.
+Needed a place to show what I have learned and keep a track of where I am going. 
+I learn by building, and I write up what I build here.
 
 ## I also build software for businesses
 
