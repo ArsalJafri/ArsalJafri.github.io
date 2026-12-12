@@ -1,7 +1,6 @@
 /**
- * Site-wide settings and defaults. The name and menu labels are normally set in Obsidian
- * (Portfolio/Site.md); the values here are used when that note leaves them blank.
- * Leave a link as an empty string to hide it everywhere.
+ * Fallbacks for Portfolio/Site.md in Obsidian, which normally sets the name, menu labels,
+ * description and contact links; a value here is used only when that note leaves it blank.
  */
 export const SITE = {
   name: 'Arsal Jafri',

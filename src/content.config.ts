@@ -38,7 +38,7 @@ const pages = defineCollection({
   }),
 });
 
-/** Site.md: the name and menu labels shown in the header. Blank fields fall back to site.config.ts. */
+/** Site.md: the name, menu labels, site description and contact links. Blank fields fall back to site.config.ts. */
 const site = defineCollection({
   loader: glob({ pattern: 'site.md', base: './src/content/site' }),
   schema: z.object({
@@ -46,6 +46,10 @@ const site = defineCollection({
     projects: z.string().optional(),
     writing: z.string().optional(),
     about: z.string().optional(),
+    description: z.string().optional(),
+    github: z.string().optional(),
+    linkedin: z.string().optional(),
+    email: z.string().optional(),
   }),
 });
 

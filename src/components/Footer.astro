@@ -1,14 +1,13 @@
 ---
 import { getSite } from '../lib/site';
-import { SITE } from '../site.config';
 
-const { name } = await getSite();
+const { name, links: contact } = await getSite();
 
 const year = new Date().getFullYear();
 const links = [
-  { href: SITE.links.github, label: 'GitHub' },
-  { href: SITE.links.linkedin, label: 'LinkedIn' },
-  { href: SITE.links.email && `mailto:${SITE.links.email}`, label: 'Email' },
+  { href: contact.github, label: 'GitHub' },
+  { href: contact.linkedin, label: 'LinkedIn' },
+  { href: contact.email && `mailto:${contact.email}`, label: 'Email' },
   { href: '/rss.xml', label: 'RSS' },
 ].filter((link) => link.href);
 ---

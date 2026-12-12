@@ -1,6 +1,5 @@
 ---
 import { getSite } from '../lib/site';
-import { SITE } from '../site.config';
 
 interface Props {
   title?: string;
@@ -9,10 +8,11 @@ interface Props {
   type?: 'website' | 'article';
 }
 
-const { title, description = SITE.description, image = '/og-default.png', type = 'website' } =
+const site = await getSite();
+const { title, description = site.description, image = '/og-default.png', type = 'website' } =
   Astro.props;
 
-const { name } = await getSite();
+const { name } = site;
 const fullTitle = title ? `${title} · ${name}` : name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
