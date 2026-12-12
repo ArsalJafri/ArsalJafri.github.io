@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { convertNote, slugify, sync } from './obsidian.mjs';
+import { execFileSync } from 'node:child_process';
+import { commitVault, convertNote, slugify, sync } from './obsidian.mjs';
 
 const links = new Map([
   ['spatial shopping assistant', '/projects/spatial-shopping-assistant'],
@@ -111,4 +112,30 @@ test('Site.md is copied with blank fields dropped, and removed when deleted', ()
   fs.rmSync(path.join(vault, 'Site.md'));
   sync({ vault, root, log: () => {} });
   assert.ok(!fs.existsSync(out));
+});
+
+test('commitVault commits only the portfolio folder, and skips a folder outside git', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-'));
+  const git = (...args) => execFileSync('git', ['-C', tmp, ...args], { encoding: 'utf8' }).trim();
+  const vault = path.join(tmp, 'Portfolio');
+  fs.mkdirSync(path.join(vault, 'Pages'), { recursive: true });
+  git('init', '-q');
+  git('config', 'user.email', 't@t');
+  git('config', 'user.name', 't');
+  fs.writeFileSync(path.join(vault, 'Pages/Home.md'), 'old');
+  fs.writeFileSync(path.join(tmp, 'Other.md'), 'old');
+  git('add', '--all');
+  git('commit', '-q', '-m', 'start');
+
+  fs.writeFileSync(path.join(vault, 'Pages/Home.md'), 'new');
+  fs.writeFileSync(path.join(vault, 'Site.md'), 'new note');
+  fs.writeFileSync(path.join(tmp, 'Other.md'), 'edited elsewhere');
+  assert.equal(commitVault(vault, () => {}), true);
+  assert.equal(git('status', '--short'), 'M Other.md');
+  assert.equal(git('show', '--format=', '--name-only', 'HEAD'), 'Portfolio/Pages/Home.md\nPortfolio/Site.md');
+
+  assert.equal(commitVault(vault, () => {}), false);
+
+  const loose = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-'));
+  assert.equal(commitVault(loose, () => {}), false);
 });

@@ -1,12 +1,13 @@
 /**
  * npm run sync     copy the Obsidian folder into the site (preview with `npm run dev`)
- * npm run publish  copy, build to validate, commit the content, push (the site deploys)
+ * npm run publish  copy, build to validate, commit the notes in the vault and the content here,
+ *                  push (the site deploys)
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defaultVault, sync } from './obsidian.mjs';
+import { commitVault, defaultVault, sync } from './obsidian.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = ['src/content', 'public/images'];
@@ -14,8 +15,9 @@ const run = (cmd, args, opts = {}) =>
   execFileSync(cmd, args, { cwd: root, stdio: 'inherit', ...opts });
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 
+const vault = defaultVault();
 try {
-  sync({ vault: defaultVault(), root });
+  sync({ vault, root });
 } catch (error) {
   console.error(`\n${error.message}`);
   process.exit(1);
@@ -37,6 +39,8 @@ try {
   console.error('\nBuild failed: fix the note named above in Obsidian, then publish again. Nothing was pushed.');
   process.exit(1);
 }
+
+commitVault(vault);
 
 // A folder may not exist (no images yet) or may have just been emptied: pass git only the
 // paths it can match, on disk or already tracked, or it rejects the whole command.

@@ -9,6 +9,7 @@
  *
  * The vault is the source of truth: those three destinations are rewritten on every run.
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -156,3 +157,23 @@ export function sync({ vault, root, log = console.log }) {
 
 export const defaultVault = () =>
   process.env.PORTFOLIO_VAULT || path.join(os.homedir(), 'Documents/Obsidian/Portfolio');
+
+/**
+ * Commit the portfolio folder in the vault's own git history, so the vault records what was
+ * published. Only that folder is committed; returns false when the vault is not a git repo or
+ * nothing changed.
+ */
+export function commitVault(dir, log = console.log) {
+  const git = (...args) =>
+    execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try {
+    git('rev-parse', '--is-inside-work-tree');
+  } catch {
+    return false;
+  }
+  git('add', '--all', '--', '.');
+  if (!git('diff', '--cached', '--name-only', '--', '.')) return false;
+  git('commit', '--quiet', '-m', 'Portfolio: publish to the site', '--', '.');
+  log('Saved the published notes in the vault history.');
+  return true;
+}
