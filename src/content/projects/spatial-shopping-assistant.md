@@ -13,9 +13,10 @@ Meant for people who are moving in to new apartments (soon to be me) and houses,
 
 Build goal date is June. 
 
-- **iOS:** SwiftUI with RoomPlan for LiDAR capture.
+- **iOS:** a SwiftUI app with two ways in: a photo of the spot, or a RoomPlan (LiDAR) scan of the whole room that becomes a floor plan.
 - **Back end:** a FastAPI modular monolith on PostgreSQL, with migrations, health checks and CI.
-- **Compatibility engine:** checks footprint and clearance, backed by documented synthetic geometry fixtures.
+- **Spot finder:** reads the scanned room and proposes open floor spots where a desk could go, clear of walls, doors and furniture.
+- **Compatibility engine:** checks footprint and clearance, backed by property tests and documented geometry fixtures.
 - **Catalog:** collection tooling plus a review step. 31 hand-checked desks are in the demo catalog, and the rest of the collected set is still in review.
 
-Done so far: foundations (M0), plus the geometry engine, catalog, ranking and recommendation API (M1). Next: the photo-based capture flow.
+Done so far: foundations (M0); the geometry engine, catalog, ranking and recommendation API (M1); and the photo journey (M2), tested on a real iPhone. Now: the LiDAR journey (M3). The spot finder is done and the scanning flow is built; next is the first scan on a real iPhone.
