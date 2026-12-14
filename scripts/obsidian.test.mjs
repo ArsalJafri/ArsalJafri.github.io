@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { commitVault, convertNote, slugify, sync } from './obsidian.mjs';
+import { commitVault, convertNote, pushVault, slugify, sync } from './obsidian.mjs';
 
 const links = new Map([
   ['spatial shopping assistant', '/projects/spatial-shopping-assistant'],
@@ -138,4 +138,33 @@ test('commitVault commits only the portfolio folder, and skips a folder outside 
 
   const loose = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-'));
   assert.equal(commitVault(loose, () => {}), false);
+});
+
+test('pushVault pushes waiting vault commits, and skips a vault with no remote', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-'));
+  const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-remote-'));
+  const git = (...args) => execFileSync('git', ['-C', tmp, ...args], { encoding: 'utf8' }).trim();
+  const vault = path.join(tmp, 'Portfolio');
+  fs.mkdirSync(vault);
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.email', 't@t');
+  git('config', 'user.name', 't');
+  fs.writeFileSync(path.join(vault, 'Site.md'), 'old');
+  git('add', '--all');
+  git('commit', '-q', '-m', 'start');
+
+  assert.equal(pushVault(vault, () => {}), false);
+
+  execFileSync('git', ['init', '-q', '--bare', remote]);
+  git('remote', 'add', 'origin', remote);
+  git('push', '-q', '-u', 'origin', 'main');
+  assert.equal(pushVault(vault, () => {}), false);
+
+  fs.writeFileSync(path.join(vault, 'Site.md'), 'new');
+  commitVault(vault, () => {});
+  assert.equal(pushVault(vault, () => {}), true);
+  assert.equal(
+    execFileSync('git', ['-C', remote, 'rev-parse', 'main'], { encoding: 'utf8' }).trim(),
+    git('rev-parse', 'HEAD'),
+  );
 });

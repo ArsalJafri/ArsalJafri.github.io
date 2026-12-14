@@ -1,13 +1,13 @@
 /**
  * npm run sync     copy the Obsidian folder into the site (preview with `npm run dev`)
- * npm run publish  copy, build to validate, commit the notes in the vault and the content here,
- *                  push (the site deploys)
+ * npm run publish  copy, build to validate, commit the notes in the vault and push it to its
+ *                  backup, commit the content here, push (the site deploys)
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { commitVault, defaultVault, sync } from './obsidian.mjs';
+import { commitVault, defaultVault, pushVault, sync } from './obsidian.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = ['src/content', 'public/images'];
@@ -41,6 +41,12 @@ try {
 }
 
 commitVault(vault);
+try {
+  pushVault(vault);
+} catch {
+  console.error('\nThe vault push failed (see above). Nothing was pushed to the site; publish again once it is fixed.');
+  process.exit(1);
+}
 
 // A folder may not exist (no images yet) or may have just been emptied: pass git only the
 // paths it can match, on disk or already tracked, or it rejects the whole command.

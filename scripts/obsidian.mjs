@@ -177,3 +177,20 @@ export function commitVault(dir, log = console.log) {
   log('Saved the published notes in the vault history.');
   return true;
 }
+
+// The vault's remote is its off-machine backup, so push whatever it has waiting, not only the
+// commit above. A vault with no upstream is skipped; a failed push throws.
+export function pushVault(dir, log = console.log) {
+  const git = (...args) =>
+    execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try {
+    git('rev-parse', '--abbrev-ref', '@{upstream}');
+  } catch {
+    return false;
+  }
+  git('fetch', '--quiet');
+  if (git('rev-list', '--count', '@{upstream}..HEAD') === '0') return false;
+  execFileSync('git', ['-C', dir, 'push', '--quiet'], { stdio: 'inherit' });
+  log('Pushed the vault to its backup.');
+  return true;
+}
